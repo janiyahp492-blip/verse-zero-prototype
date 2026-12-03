@@ -1,0 +1,298 @@
+:root {
+  color-scheme: dark;
+  --ink: #e8f2ff;
+  --muted: #8fa4bd;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 50% 0%, #12203a 0%, #060a12 60%, #04060b 100%);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.frame {
+  --scale: 1.6;
+  width: calc(320px * var(--scale));
+  height: calc(450px * var(--scale));
+}
+
+.stage {
+  position: relative;
+  width: 320px;
+  height: 450px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #24334a;
+  background: #060a12;
+  transform: scale(var(--scale));
+  transform-origin: top left;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hint span {
+  color: #cfe2ff;
+}
+
+/* ---- screens ------------------------------------------------------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.screen.is-active {
+  display: block;
+}
+
+.el {
+  position: absolute;
+  margin: 0;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* ---- static furniture ---------------------------------------------- */
+
+.bg {
+  background:
+    radial-gradient(circle at 50% 30%, #1b2b45 0%, #0a1120 55%, #05080f 100%);
+}
+
+.ground {
+  background: linear-gradient(#2a3d57, #131c2b);
+  border-top: 2px solid #3d577a;
+}
+
+/* ---- text blocks ---------------------------------------------------- */
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  text-align: center;
+  color: #ffd166;
+  text-shadow: 0 2px 0 #7a4a00;
+}
+
+.subtitle {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #9fb6d2;
+  text-align: center;
+}
+
+.copy {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #c7d7ea;
+  text-align: center;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffd166;
+  text-align: center;
+}
+
+/* ---- buttons -------------------------------------------------------- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 2px solid #ffd166;
+  background: linear-gradient(#3a2c12, #241a09);
+  color: #ffd166;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn:hover {
+  background: linear-gradient(#4b3817, #2d200b);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* ---- health bars ---------------------------------------------------- */
+
+.bar {
+  border-radius: 2px;
+}
+
+.track {
+  background: #0d1622;
+  border: 1px solid #2b3d55;
+}
+
+.yellow {
+  background: #f2c230;
+}
+
+.green {
+  background: #43d15f;
+}
+
+.red {
+  background: #e0393e;
+}
+
+.special-track {
+  background: #0d1622;
+  border: 1px solid #2b3d55;
+}
+
+.special-fill {
+  background: #4fc3f7;
+}
+
+/* ---- combat text ---------------------------------------------------- */
+
+.combo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffd166;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+}
+
+.popup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ff5d5d;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* ---- sprites -------------------------------------------------------- */
+
+.sprite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.zoro {
+  background: linear-gradient(#2f7d3a, #1b4a24);
+}
+
+.zoro-frame-1 {
+  background: linear-gradient(#2f7d3a, #1b4a24);
+}
+
+.zoro-frame-2 {
+  background: linear-gradient(#38994a, #215a2c);
+}
+
+.zoro-frame-3 {
+  background: linear-gradient(#43b357, #276934);
+}
+
+.zoro-slash {
+  background: linear-gradient(#b9f24a, #5f8f16);
+  border-color: #eaffb0;
+  color: #1d2a06;
+  text-shadow: none;
+}
+
+.zoro-og {
+  background: linear-gradient(#25e08a, #0b7a4a);
+  border-color: #b6ffe0;
+}
+
+.luffy {
+  background: linear-gradient(#c8372f, #7d1c17);
+}
+
+.luffy-punch {
+  background: linear-gradient(#ff8a3d, #b8431a);
+  border-color: #ffd0a8;
+}
+
+.luffy-god {
+  background: linear-gradient(#ffe066, #c98b00);
+  border-color: #fff6c2;
+  color: #3a2600;
+  text-shadow: none;
+}
+
+.food {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 16px;
+}
+
+@media (max-width: 620px) {
+  body {
+    padding: 12px 8px;
+  }
+
+  .frame {
+    --scale: 1;
+  }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>One Piece — Arcade Battle</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <div class="frame">
+        <div id="stage" class="stage"></div>
+      </div>
+      <p class="hint">
+        <span>← →</span> move <span>·</span> <span>A</span> slash
+        <span>·</span> <span>D</span> ultimate
+      </p>
+    </main>
+
+    <!-- Preview harness: a local stand-in for the Code.org App Lab design-mode API. -->
+    <script src="/applab-runtime.js"></script>
+    <!-- The game itself. This file is App Lab code and drops into App Lab unchanged. -->
+    <script src="/game.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
