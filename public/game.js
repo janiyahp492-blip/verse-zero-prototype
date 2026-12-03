@@ -5,6 +5,8 @@
 // so it runs in App Lab unchanged and in this repo's local preview harness
 // (public/applab-runtime.js).
 //
+// Only element and screen ids that exist in the App Lab project are used.
+//
 // Fixes are marked with  // FIX:  so they are easy to find and review.
 // ==========================================
 
@@ -46,13 +48,6 @@ var activeScreen = "start";
 var battleEnded = false;
 var movingLeft = false;
 var movingRight = false;
-var leftKeyTime = 0;
-var rightKeyTime = 0;
-
-// FIX: the old code dropped the movement flag 200 ms after the last keydown,
-// which stuttered because the OS key-repeat delay is longer than that. A held
-// key now survives until keyup, with a generous watchdog as a safety net.
-var KEY_HOLD_TIMEOUT = 1200;
 
 var luffyStandTimer = null;
 var lockLuffyStand = false;
@@ -144,8 +139,6 @@ function finishBattle(resultScreen) {
 
   // FIX: stop everything that would keep running on the result screen.
   stopFoodDrops();
-  resetCombo();
-  stopDamagePopup();
 
   stopBattleMusic();
   setActiveScreen(resultScreen);
@@ -187,9 +180,6 @@ function setupScreenLayers() {
   applyBarLayerOrder(luffyBar);
 
   setStyle("specialTrack", "z-index: 20;");
-  setStyle("specialFill", "z-index: 21;");
-  setStyle("comboLabel", "z-index: 30;");
-  setStyle("damagePopup", "z-index: 30;");
 }
 
 // ==========================================
@@ -215,7 +205,9 @@ var sfx = {
   ko: "ko-bell.mp3"
 };
 
-var screenQueue = ["ChooseChar", "screen4", "screen6"];
+// FIX: "ChooseChar" and its button are not part of the App Lab project, so the
+// intro goes straight from the title screen to the cutscene screens.
+var screenQueue = ["screen4", "screen6"];
 var queueIndex = 0;
 
 function playSFX(soundFile) {
@@ -346,7 +338,7 @@ function runScreen6Sequence() {
 }
 
 function getScreenHoldDurationMs(screenId) {
-  if (screenId === "ChooseChar" || screenId === "screen4") {
+  if (screenId === "screen4") {
     return 15000;
   }
   return 10000;
@@ -359,9 +351,7 @@ function runNextInQueue() {
   setActiveScreen(current);
   setScreen(current);
 
-  if (current === "ChooseChar") {
-    playExclusiveSound("soundtools-tts-am_onyx-1795986042837.mp3", 0);
-  } else if (current === "screen4") {
+  if (current === "screen4") {
     playExclusiveSound("soundtools-tts-am_onyx-1795992277921.mp3", 0);
   } else if (current === "screen6") {
     stopActiveAudio();
@@ -395,12 +385,10 @@ onEvent("NextScreen", "click", function() {
 });
 
 // ==========================================
-// 3C. CHARACTER SELECT & BATTLE LAUNCHER
+// 3C. BATTLE LAUNCHER
 // ==========================================
 function resetBattleState() {
   clearAllTimers();
-  resetCombo();
-  stopDamagePopup();
   stopFoodDrops();
   clearZoroAttackTimer();
 
@@ -446,8 +434,6 @@ function startZoroBattle() {
   luffyCanAttack = true;
 
   zoroHp = zoroMaxHp;
-  zoroSpecial = 0;
-  updateSpecialBar();
 
   // FIX: the trailing "damage" layer of each bar must start full again.
   zoroBar.yellowHp = zoroHp;
@@ -469,10 +455,6 @@ function startZoroBattle() {
   updateHealthBars();
   startFoodDrops();
 }
-
-onEvent("selectZoroBtn", "click", function() {
-  startZoroBattle();
-});
 
 // ==========================================
 // 4. HEALTH & CHARACTER VARIABLES
@@ -529,111 +511,11 @@ hideElement("meat2");
 hideElement("bento1");
 hideElement("bento2");
 
-hideElement("comboLabel");
-hideElement("damagePopup");
-
 setupScreenLayers();
 
 // ==========================================
-// 6. HEALTH BARS, SPECIAL METER & COMBO UI
+// 6. HEALTH BARS & DAMAGE
 // ==========================================
-var zoroSpecial = 0;
-var zoroMaxSpecial = 100;
-var specialBarWidth = 110;
-var specialBarHeight = 8;
-
-var comboCount = 0;
-var comboResetTimer = null;
-var popupAnimLoop = null;
-var popupHideTimer = null;
-
-function updateSpecialBar() {
-  zoroSpecial = Math.max(
-    0,
-    Math.min(zoroMaxSpecial, zoroSpecial)
-  );
-
-  var fillWidth =
-    (zoroSpecial / zoroMaxSpecial) * specialBarWidth;
-
-  if (zoroSpecial <= 0) {
-    setSize("specialFill", 0, specialBarHeight);
-    hideElement("specialFill");
-  } else {
-    showElement("specialFill");
-    setSize("specialFill", fillWidth, specialBarHeight);
-  }
-}
-
-function addZoroSpecial(amount) {
-  zoroSpecial += amount;
-  updateSpecialBar();
-}
-
-function registerComboHit() {
-  comboCount++;
-
-  if (comboCount >= 2) {
-    setText("comboLabel", comboCount + " HIT COMBO!");
-    showElement("comboLabel");
-  }
-
-  if (comboResetTimer !== null) {
-    clearTimeout(comboResetTimer);
-  }
-
-  comboResetTimer = setTimeout(function() {
-    comboCount = 0;
-    hideElement("comboLabel");
-    comboResetTimer = null;
-  }, 2000);
-}
-
-function resetCombo() {
-  comboCount = 0;
-
-  if (comboResetTimer !== null) {
-    clearTimeout(comboResetTimer);
-    comboResetTimer = null;
-  }
-
-  hideElement("comboLabel");
-}
-
-function stopDamagePopup() {
-  if (popupAnimLoop !== null) {
-    stopTimedLoop(popupAnimLoop);
-    popupAnimLoop = null;
-  }
-
-  if (popupHideTimer !== null) {
-    clearTimeout(popupHideTimer);
-    popupHideTimer = null;
-  }
-
-  hideElement("damagePopup");
-}
-
-function showDamagePopup(amount, targetX, targetY) {
-  stopDamagePopup();
-
-  var popX = targetX + 35;
-  var popY = targetY - 10;
-
-  setText("damagePopup", "-" + amount);
-  setPosition("damagePopup", popX, popY);
-  showElement("damagePopup");
-
-  popupAnimLoop = timedLoop(30, function() {
-    popY -= 2;
-    setPosition("damagePopup", popX, popY);
-  });
-
-  popupHideTimer = setTimeout(function() {
-    stopDamagePopup();
-  }, 500);
-}
-
 function updateArcadeBar(bar, currentHp, maxHp) {
   var targetWidth = (currentHp / maxHp) * bar.maxWidth;
   var isLowHp = currentHp <= maxHp * 0.25;
@@ -766,10 +648,6 @@ function updateHealthBars() {
 
   if (zoroHp === 0) {
     zoroAttacking = false;
-    zoroSpecial = 0;
-    updateSpecialBar();
-    resetCombo();
-
     clearZoroAttackTimer();
 
     hideElement("Walkingframe1");
@@ -796,7 +674,6 @@ function updateHealthBars() {
   if (luffyHp === 0) {
     lockLuffyStand = false;
     luffyCanAttack = false;
-    resetCombo();
 
     if (luffyStandTimer !== null) {
       clearTimeout(luffyStandTimer);
@@ -824,7 +701,7 @@ function updateHealthBars() {
   }
 }
 
-function dealDamageToLuffy(amount, knockback, chargesSpecial) {
+function dealDamageToLuffy(amount, knockback) {
   if (battleEnded || activeScreen !== "screen7") {
     return;
   }
@@ -842,12 +719,6 @@ function dealDamageToLuffy(amount, knockback, chargesSpecial) {
     // frame the hit lands instead of on the next AI tick.
     syncLuffySpritePositions();
 
-    if (chargesSpecial) {
-      addZoroSpecial(25);
-    }
-
-    registerComboHit();
-    showDamagePopup(amount, luffyX, luffyY);
     updateHealthBars();
   }
 }
@@ -858,11 +729,6 @@ function applyHitFromLuffy(targetX, currentHp, amount) {
   }
 
   if (Math.abs(luffyX - targetX) <= 60 && currentHp > 0) {
-    if (activeScreen === "screen7") {
-      resetCombo();
-      showDamagePopup(amount, x, y);
-    }
-
     return currentHp - amount;
   }
 
@@ -870,7 +736,6 @@ function applyHitFromLuffy(targetX, currentHp, amount) {
 }
 
 updateHealthBars();
-updateSpecialBar();
 
 // ==========================================
 // 7. WALKING ANIMATIONS
@@ -932,6 +797,44 @@ function syncZoroSpritePositions() {
   }
 }
 
+// FIX: App Lab reports keys in more than one shape depending on the browser
+// ("Left", "ArrowLeft", "a", "A"), and sometimes only the numeric key code is
+// reliable. Normalising once here keeps every key working everywhere.
+function keyName(event) {
+  var raw = "";
+
+  if (event && event.key) {
+    raw = String(event.key);
+  }
+
+  if (raw !== "") {
+    return raw.replace(/^Arrow/, "").toLowerCase();
+  }
+
+  var code = 0;
+
+  if (event && event.keyCode) {
+    code = event.keyCode;
+  } else if (event && event.which) {
+    code = event.which;
+  }
+
+  if (code === 37) {
+    return "left";
+  }
+  if (code === 39) {
+    return "right";
+  }
+  if (code === 65) {
+    return "a";
+  }
+  if (code === 68) {
+    return "d";
+  }
+
+  return "";
+}
+
 onEvent("screen7", "keydown", function(event) {
   if (activeScreen !== "screen7" || battleEnded) {
     return;
@@ -941,41 +844,39 @@ onEvent("screen7", "keydown", function(event) {
     return;
   }
 
-  var now = getTime();
+  var key = keyName(event);
 
-  if (event.key == "Left" ||
-      event.key == "ArrowLeft") {
+  // FIX: a held arrow key keeps Zoro walking until it is released, instead of
+  // relying on the browser's key-repeat timing.
+  if (key === "left") {
     movingLeft = true;
     movingRight = false;
-    leftKeyTime = now;
+    return;
   }
 
-  if (event.key == "Right" ||
-      event.key == "ArrowRight") {
+  if (key === "right") {
     movingRight = true;
     movingLeft = false;
-    rightKeyTime = now;
+    return;
   }
 
-  if ((event.key == "a" || event.key == "A") &&
-      !zoroAttacking) {
+  if (key === "a" && !zoroAttacking) {
     zoroSlash();
   }
 
-  if ((event.key == "d" || event.key == "D") &&
-      !zoroAttacking) {
+  if (key === "d" && !zoroAttacking) {
     zoroOG();
   }
 });
 
 onEvent("screen7", "keyup", function(event) {
-  if (event.key == "Left" ||
-      event.key == "ArrowLeft") {
+  var key = keyName(event);
+
+  if (key === "left") {
     movingLeft = false;
   }
 
-  if (event.key == "Right" ||
-      event.key == "ArrowRight") {
+  if (key === "right") {
     movingRight = false;
   }
 });
@@ -986,16 +887,6 @@ timedLoop(100, function() {
       zoroHp <= 0 ||
       zoroAttacking) {
     return;
-  }
-
-  var now = getTime();
-
-  if (movingLeft && now - leftKeyTime > KEY_HOLD_TIMEOUT) {
-    movingLeft = false;
-  }
-
-  if (movingRight && now - rightKeyTime > KEY_HOLD_TIMEOUT) {
-    movingRight = false;
   }
 
   if (movingLeft && !movingRight) {
@@ -1071,7 +962,7 @@ function zoroSlash() {
 
   showElement("ZoroSlash");
   syncZoroSpritePositions();
-  dealDamageToLuffy(10, 15, true);
+  dealDamageToLuffy(10, 15);
 
   setTimeout(function() {
     if (battleEnded) {
@@ -1114,16 +1005,16 @@ function zoroSlash() {
   }, 360);
 }
 
+// FIX: D used to require a full "special" meter, but the meter's fill element
+// does not exist in the App Lab project, so the key looked broken. D now always
+// performs Zoro's other attack.
 function zoroOG() {
   if (battleEnded ||
       activeScreen !== "screen7" ||
       zoroHp <= 0 ||
-      zoroSpecial < zoroMaxSpecial) {
+      zoroAttacking) {
     return;
   }
-
-  zoroSpecial = 0;
-  updateSpecialBar();
 
   playSFX(sfx.zoroOG);
   clearZoroAttackTimer();
@@ -1140,7 +1031,7 @@ function zoroOG() {
 
   showElement("OG1");
   syncZoroSpritePositions();
-  dealDamageToLuffy(20, 30, false);
+  dealDamageToLuffy(20, 30);
 
   setTimeout(function() {
     if (battleEnded) {
@@ -1397,7 +1288,6 @@ timedLoop(30, function() {
       zoroHp += 15;
       zoroHp = Math.min(zoroHp, zoroMaxHp);
 
-      addZoroSpecial(15);
       playSFX(sfx.foodPickup);
       updateHealthBars();
 
